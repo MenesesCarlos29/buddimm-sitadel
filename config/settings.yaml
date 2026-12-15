@@ -1,0 +1,20 @@
+# Project configuration for Sitadel legal-entity qualification (Buddimm case)
+# Changing 'department' allows running the same pipeline on any French department.
+
+scope:
+  department: "78"
+  department_name: "Yvelines"
+  # Keep only permis de construire (PC), excluding declarations prealables (DP)
+  type_dau: "PC"
+  only_legal_entities: true
+
+sources:
+  dataset_page: "https://www.data.gouv.fr/datasets/689c42fa521ccf80ce954f83/"
+  # Official Ministry DiDo API (supports server-side filtering by DEP_CODE)
+  sitadel_logements_csv: "https://data.statistiques.developpement-durable.gouv.fr/dido/api/v1/datafiles/8b35affb-55fc-4c1f-915b-7750f974446a/csv"
+  sitadel_locaux_csv: "https://data.statistiques.developpement-durable.gouv.fr/dido/api/v1/datafiles/f8f0700f-806c-40a7-83b1-f21cf507e7c4/csv"
+  ministry_note_pdf: "https://data.statistiques.developpement-durable.gouv.fr/dido/api/files/52ce326b-45b2-42ce-a2e7-4a60554ef559"
+  dict_logements_xls: "https://data.statistiques.developpement-durable.gouv.fr/dido/api/files/ab799b04-0b03-4f96-949c-eb23c478a8e8"
+  dict_locaux_xls: "https://data.statistiques.developpement-durable.gouv.fr/dido/api/files/38ca96c1-c8af-42db-bba1-13cd4bc713f3"
+  # Official public French government API for SIREN enrichment
+  annuaire_entreprises_api: "https://recherche-entreprises.api.gouv.fr/search"

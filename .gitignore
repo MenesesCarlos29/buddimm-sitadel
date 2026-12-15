@@ -1,0 +1,21 @@
+# Virtual environment and Python caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Secrets and API keys (never commit)
+.env
+
+# Personal study notes (local only, never pushed to GitHub)
+notas_estudio/
+
+# Raw and intermediate data files (reproducible via scripts/)
+data/bronze/*.csv
+data/silver/*.parquet
+data/gold/*.parquet
+
+# OS files
+.DS_Store
+Thumbs.db
