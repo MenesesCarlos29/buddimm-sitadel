@@ -1,0 +1,20 @@
+{
+  "downloaded_at_utc": "2026-12-15T12:35:57.827253+00:00",
+  "department": "78",
+  "department_name": "Yvelines",
+  "dataset_page": "https://www.data.gouv.fr/datasets/689c42fa521ccf80ce954f83/",
+  "files": [
+    {
+      "name": "sitadel_78_logements.csv",
+      "url": "https://data.statistiques.developpement-durable.gouv.fr/dido/api/v1/datafiles/8b35affb-55fc-4c1f-915b-7750f974446a/csv?DEP_CODE=eq%3A78",
+      "size_bytes": 10400177,
+      "skipped_cached": false
+    },
+    {
+      "name": "sitadel_78_locaux.csv",
+      "url": "https://data.statistiques.developpement-durable.gouv.fr/dido/api/v1/datafiles/f8f0700f-806c-40a7-83b1-f21cf507e7c4/csv?DEP_CODE=eq%3A78",
+      "size_bytes": 3710428,
+      "skipped_cached": false
+    }
+  ]
+}
