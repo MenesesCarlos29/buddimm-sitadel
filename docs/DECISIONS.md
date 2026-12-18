@@ -34,13 +34,12 @@ This log records the concrete engineering and business decisions taken during th
 ## D07 — Canonical Parquet storage + human-readable CSV views
 - **Decision:** Store canonical Silver (and Gold) tables in Apache Parquet (`data/silver/*.parquet`) using `pyarrow`, and generate mirror CSV views in `data/silver/views/` for quick manual inspection in Excel or VS Code.
 - **Why:** Parquet is the data-engineering standard (compact columnar storage, preserves exact dtypes like 9-digit string `SIREN` without stripping leading zeros, fast reads), while CSV views make human review effortless.
-- **Note on local environment:** Right after `pip install`, Windows Application Control briefly scanned `pyarrow`'s freshly written `_parquet.pyd` DLL; once scanned, `pyarrow` worked natively with zero issues.
 
 
 ## D08 — Priority-targeted official API enrichment (`recherche-entreprises.api.gouv.fr`) with strict privacy stripping
 - **Decision:** Query the French Government's official *Annuaire des Entreprises* API only for a high-value priority cohort (`510` unique SIRENs out of `3,849`: all associations/foundations, all entities with medico-social/health building flags or APE `86/87/88`, HLM candidates, social/health name signals, and recent large SCI non-residential builders), using a 0.25 s polite delay and incremental disk caching (`data/silver/annuaire_cache_78.json`). Explicitly discard the API's `dirigeants` field so zero natural-person names are ever stored.
 - **Why:** Respects the brief's polite-rate-limit and privacy rules while confirming `117` official ESS entities, `114` RNA association IDs, and employee-size bands (`tranche_effectif_salarie`) on Buddimm's core target market.
-- **Trade-off:** Generic commercial/SCI entities outside the priority cohort were not enriched via API; this scope boundary is explicitly tracked via `api_enriched` and reported honestly.
+- **Trade-off:** Generic commercial/SCI entities outside the priority cohort were not enriched via API; this scope boundary is explicitly tracked via `api_enriched`.
 
 ## D09 — 3-layer cascading qualification (INSEE Rules → Official API → LLM Agent on high-value ambiguities only)
 - **Decision:** Classify all `3,849` entities first through deterministic, auditable INSEE `CJ` + `NAF/APE` rules (`R01`–`R10`, `src/rules.py`) combined with official API flags (`est_ess`, `RNA`, `est_service_public`). Leave ambiguous real-estate/holding entities (`CJ 6540/6599`, `APE 68.20B/70.10Z/64.20Z`) as `Non determine`, and flag only the `110` high-value ambiguous entities (`needs_llm_review = True`) for Layer 3 LLM qualification.
