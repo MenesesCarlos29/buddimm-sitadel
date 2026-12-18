@@ -1,0 +1,37 @@
+{
+  "department": "78",
+  "total_entities": 3849,
+  "total_unique_permits": 6579,
+  "mixed_permits_consolidated": 488,
+  "medicosocial_permits_consolidated": 391,
+  "llm_candidates_total": 110,
+  "llm_reclassified": 25,
+  "llm_confirmed_non_determine": 85,
+  "llm_pending_api_key": 0,
+  "llm_error_fallback": 0,
+  "family_distribution_entities": {
+    "Non determine": 1652,
+    "Promoteur / Constructeur immobilier": 985,
+    "Entreprise (Commerce, Industrie, Services, Agriculture)": 693,
+    "Collectivite / Secteur public": 273,
+    "Association / Fondation / ESS - Autre": 88,
+    "Sante / Medico-social (Public ou Prive)": 62,
+    "Bailleur social (HLM / OPH / ESH)": 49,
+    "Association / Fondation - Medico-social & Sante": 47
+  },
+  "family_distribution_permits": {
+    "Non determine": 2070,
+    "Promoteur / Constructeur immobilier": 1611,
+    "Entreprise (Commerce, Industrie, Services, Agriculture)": 1152,
+    "Collectivite / Secteur public": 1009,
+    "Bailleur social (HLM / OPH / ESH)": 367,
+    "Association / Fondation / ESS - Autre": 158,
+    "Sante / Medico-social (Public ou Prive)": 107,
+    "Association / Fondation - Medico-social & Sante": 105
+  },
+  "classification_layer_distribution": {
+    "layer1_sitadel_rule": 3504,
+    "layer2_api_rule": 235,
+    "layer3_llm_agent": 110
+  }
+}

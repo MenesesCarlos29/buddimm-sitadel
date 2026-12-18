@@ -1,0 +1,21 @@
+{
+  "total_entities": 3849,
+  "priority_sirens_queried": 510,
+  "api_ess_confirmed": 117,
+  "api_rna_confirmed": 114,
+  "family_distribution": {
+    "Non determine": 1677,
+    "Promoteur / Constructeur immobilier": 983,
+    "Entreprise (Commerce, Industrie, Services, Agriculture)": 680,
+    "Collectivite / Secteur public": 273,
+    "Association / Fondation / ESS - Autre": 88,
+    "Sante / Medico-social (Public ou Prive)": 56,
+    "Association / Fondation - Medico-social & Sante": 47,
+    "Bailleur social (HLM / OPH / ESH)": 45
+  },
+  "classification_layer_distribution": {
+    "layer1_sitadel_rule": 3614,
+    "layer2_api_rule": 235
+  },
+  "needs_llm_review_count": 110
+}
