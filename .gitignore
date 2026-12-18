@@ -14,7 +14,10 @@ notas_estudio/
 # Raw and intermediate data files (reproducible via scripts/)
 data/bronze/*.csv
 data/silver/*.parquet
+data/silver/*.csv
+data/silver/views/
 data/gold/*.parquet
+data/gold/views/
 
 # OS files
 .DS_Store

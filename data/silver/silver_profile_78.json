@@ -1,0 +1,93 @@
+{
+  "funnel": {
+    "department": "78",
+    "bronze_total_rows": 28108,
+    "bronze_logements_rows": 20264,
+    "bronze_locaux_rows": 7844,
+    "type_dau_breakdown_bronze": {
+      "PC": 24731,
+      "DP": 3351,
+      "PA": 26
+    },
+    "after_type_dau_pc_rows": 24731,
+    "excluded_non_pc_rows": 3377,
+    "after_legal_entities_rows": 7067,
+    "excluded_individuals_rows": 17664,
+    "pm_with_siren_and_denom": 7067,
+    "pm_denom_without_siren": 0,
+    "pm_siren_without_denom": 0,
+    "unique_permits_num_dau": 6579,
+    "mixed_permits_in_both_tables": 488,
+    "unique_siren_count": 3849
+  },
+  "unique_entities_count": 3849,
+  "entities_with_1_permit": 2924,
+  "entities_with_2_to_4_permits": 732,
+  "entities_with_5_plus_permits": 193,
+  "medicosocial_flagged_permits": 391,
+  "medicosocial_flagged_entities": 283,
+  "auth_year_distribution": {
+    "2013": 345,
+    "2014": 392,
+    "2015": 441,
+    "2016": 468,
+    "2017": 525,
+    "2018": 552,
+    "2019": 518,
+    "2020": 439,
+    "2021": 522,
+    "2022": 617,
+    "2023": 515,
+    "2024": 461,
+    "2025": 452,
+    "2026": 332
+  },
+  "etat_dau_distribution": {
+    "Autorise": 2330,
+    "Termine": 2097,
+    "Commence": 1738,
+    "Annule": 414
+  },
+  "missing_rates_pct_on_unique_permits": {
+    "DATE_REELLE_DOC": 41.75,
+    "DATE_REELLE_DAACT": 68.13,
+    "SIREN_DEM": 0.0,
+    "APE_DEM": 0.06,
+    "CJ_DEM": 0.06,
+    "SUPERFICIE_TERRAIN": 0.0
+  },
+  "top_15_cj_on_unique_entities": {
+    "6540": 1237,
+    "5710": 775,
+    "6541": 464,
+    "5499": 351,
+    "7210": 195,
+    "6599": 185,
+    "9220": 119,
+    "5599": 115,
+    "5202": 105,
+    "6598": 47,
+    "6597": 26,
+    "5699": 15,
+    "5485": 12,
+    "7364": 11,
+    "5546": 11
+  },
+  "top_15_ape_on_unique_entities": {
+    "68.20B": 1336,
+    "41.10D": 536,
+    "84.11Z": 224,
+    "68.10Z": 213,
+    "68.20A": 150,
+    "41.10A": 149,
+    "70.10Z": 112,
+    "01.11Z": 48,
+    "64.20Z": 47,
+    "68.31Z": 44,
+    "41.10C": 32,
+    "94.99Z": 30,
+    "70.22Z": 28,
+    "71.11Z": 27,
+    "68.32A": 25
+  }
+}
