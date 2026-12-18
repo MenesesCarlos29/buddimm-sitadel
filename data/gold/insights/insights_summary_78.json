@@ -1,0 +1,141 @@
+{
+  "department": "78",
+  "total_entities": 3849,
+  "total_permits": 6579,
+  "buddimm_assoc_medicosocial_entities": 47,
+  "buddimm_assoc_medicosocial_permits": 105,
+  "buddimm_assoc_medicosocial_pct_1_permit": 48.9,
+  "buddimm_assoc_ess_autre_entities": 88,
+  "buddimm_assoc_ess_autre_permits": 158,
+  "buddimm_assoc_ess_autre_pct_1_permit": 71.6,
+  "buddimm_bailleur_entities": 49,
+  "buddimm_bailleur_permits": 367,
+  "buddimm_bailleur_avg_permits": 7.49,
+  "buddimm_bailleur_pct_1_permit": 26.5,
+  "non_determine_entities": 1652,
+  "non_determine_pct_entities": 42.9,
+  "non_determine_pct_permits": 31.5,
+  "shortlist_2022_2026_permits": 160,
+  "shortlist_2022_2026_assoc_only_permits": 111,
+  "authorized_no_doc_2022_2024_assoc_permits": 24,
+  "medicosocial_permits_total": 391,
+  "medicosocial_permits_by_family": {
+    "Collectivite / Secteur public": 123,
+    "Sante / Medico-social (Public ou Prive)": 91,
+    "Association / Fondation - Medico-social & Sante": 60,
+    "Promoteur / Constructeur immobilier": 45,
+    "Non determine": 40,
+    "Entreprise (Commerce, Industrie, Services, Agriculture)": 18,
+    "Bailleur social (HLM / OPH / ESH)": 14
+  },
+  "hidden_medicosocial_non_assoc_entities": 165,
+  "assoc_ess_effectif_distribution": {
+    "Non employeur / inconnu": 28,
+    "20-49 salaries": 18,
+    "50-99 salaries": 15,
+    "10-19 salaries": 13,
+    "500-999 salaries": 12,
+    "1-2 salaries": 11,
+    "100-199 salaries": 8,
+    "6-9 salaries": 6,
+    "2000-4999 salaries": 6,
+    "1000-1999 salaries": 5,
+    "250-499 salaries": 5,
+    "3-5 salaries": 4,
+    "0 salarie": 2,
+    "10000+ salaries": 1,
+    "200-249 salaries": 1
+  },
+  "top_10_communes": [
+    {
+      "commune_norm": "VERSAILLES",
+      "nb_target_permits": 34,
+      "nb_medicosocial_permits": 18,
+      "nb_assoc_ess_permits": 21,
+      "nb_unique_entities": 23,
+      "nb_recent_2022_2026": 9,
+      "total_surf_creee_m2": 37611.7
+    },
+    {
+      "commune_norm": "MANTES-LA-JOLIE",
+      "nb_target_permits": 27,
+      "nb_medicosocial_permits": 19,
+      "nb_assoc_ess_permits": 11,
+      "nb_unique_entities": 20,
+      "nb_recent_2022_2026": 14,
+      "total_surf_creee_m2": 24262.0
+    },
+    {
+      "commune_norm": "SAINT-GERMAIN-EN-LAYE",
+      "nb_target_permits": 23,
+      "nb_medicosocial_permits": 15,
+      "nb_assoc_ess_permits": 11,
+      "nb_unique_entities": 22,
+      "nb_recent_2022_2026": 7,
+      "total_surf_creee_m2": 45529.0
+    },
+    {
+      "commune_norm": "POISSY",
+      "nb_target_permits": 20,
+      "nb_medicosocial_permits": 15,
+      "nb_assoc_ess_permits": 9,
+      "nb_unique_entities": 13,
+      "nb_recent_2022_2026": 7,
+      "total_surf_creee_m2": 26328.0
+    },
+    {
+      "commune_norm": "PLAISIR",
+      "nb_target_permits": 20,
+      "nb_medicosocial_permits": 15,
+      "nb_assoc_ess_permits": 7,
+      "nb_unique_entities": 13,
+      "nb_recent_2022_2026": 7,
+      "total_surf_creee_m2": 13884.0
+    },
+    {
+      "commune_norm": "LES MUREAUX",
+      "nb_target_permits": 16,
+      "nb_medicosocial_permits": 11,
+      "nb_assoc_ess_permits": 7,
+      "nb_unique_entities": 12,
+      "nb_recent_2022_2026": 10,
+      "total_surf_creee_m2": 14937.0
+    },
+    {
+      "commune_norm": "NON RENSEIGNEE",
+      "nb_target_permits": 15,
+      "nb_medicosocial_permits": 10,
+      "nb_assoc_ess_permits": 5,
+      "nb_unique_entities": 14,
+      "nb_recent_2022_2026": 3,
+      "total_surf_creee_m2": 26617.0
+    },
+    {
+      "commune_norm": "MONTIGNY-LE-BRETONNEUX",
+      "nb_target_permits": 14,
+      "nb_medicosocial_permits": 7,
+      "nb_assoc_ess_permits": 7,
+      "nb_unique_entities": 9,
+      "nb_recent_2022_2026": 6,
+      "total_surf_creee_m2": 2239.0
+    },
+    {
+      "commune_norm": "SARTROUVILLE",
+      "nb_target_permits": 13,
+      "nb_medicosocial_permits": 5,
+      "nb_assoc_ess_permits": 9,
+      "nb_unique_entities": 11,
+      "nb_recent_2022_2026": 8,
+      "total_surf_creee_m2": 13826.0
+    },
+    {
+      "commune_norm": "CARRIERES-SOUS-POISSY",
+      "nb_target_permits": 12,
+      "nb_medicosocial_permits": 8,
+      "nb_assoc_ess_permits": 4,
+      "nb_unique_entities": 8,
+      "nb_recent_2022_2026": 5,
+      "total_surf_creee_m2": 16286.0
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage[top=1.05cm,bottom=1.2cm,left=1.3cm,right=1.3cm,footskip=0.55cm]{geometry}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+% Buddimm-inspired editorial palette
+\definecolor{budpurple}{HTML}{6E3FA3}
+\definecolor{budnavy}{HTML}{1B365D}
+\definecolor{budteal}{HTML}{1F8A70}
+\definecolor{budlight}{HTML}{F5F1FA}
+\definecolor{budgray}{HTML}{555E6B}
+\definecolor{budborder}{HTML}{D5C8E6}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2.8pt}
+
+\setlist[itemize]{leftmargin=1.1em, itemsep=1.2pt, topsep=1.2pt, parsep=0pt}
+
+\titleformat{\section}
+  {\small\bfseries\color{budpurple}}
+  {\thesection.}{0.4em}{}
+  [\vspace{-3.5pt}{\color{budborder}\rule{\linewidth}{0.55pt}}]
+\titlespacing*{\section}{0pt}{5.5pt}{2.8pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\footnotesize\color{budgray}Qualification Sitadel (Yvelines 78) --- Cas métier Buddimm}
+\fancyfoot[R]{\footnotesize\color{budgray}Carlos Adrian Meneses Gamboa · Page \thepage{} / 2}
+
+\begin{document}
+\small
+
+% --- HEADER BANNER ---
+\noindent\colorbox{budlight}{%
+  \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+    \vspace{2pt}
+    {\large\bfseries\color{budpurple} Qualification des permis de construire Sitadel --- Yvelines (78)}\\[2pt]
+    {\small\color{budnavy}\textbf{Note de synthèse (2 pages max)} · Candidat : Carlos Adrian Meneses Gamboa (ENSTA Paris) · Pour : Buddimm · Décembre 2026}\\[2pt]
+    {\footnotesize\color{budgray} Périmètre : PC logements \& locaux, personnes morales uniquement, données 100\,\% publiques · Code \& sorties : dépôt GitHub \texttt{buddimm-sitadel}}
+    \vspace{2pt}
+  }%
+}
+
+\section{Compréhension de Sitadel : ce que la base dit, masque et apporte à Buddimm}
+
+L'extraction officielle du SDES (API DiDo filtrée côté serveur sur \texttt{DEP\_CODE=eq:78}) contient \textbf{28\,108 lignes brutes} (\texttt{20\,264} logements et \texttt{7\,844} locaux). En appliquant strictement le périmètre du brief :
+\begin{itemize}
+  \item \textbf{Entonnoir audité :} exclusion de \texttt{3\,351} déclarations préalables (\texttt{DP}) et \texttt{26} permis d'aménager (\texttt{PA}), puis de \texttt{17\,664} dossiers de particuliers anonymisés $\rightarrow$ \texttt{7\,067} lignes personnes morales. Après \textbf{consolidation de \texttt{488} permis mixtes} (même \texttt{NUM\_DAU} présent dans \emph{logements} et \emph{locaux}), le périmètre représente \textbf{6\,579 permis uniques (2013--2026)} portés par \textbf{3\,849 SIREN uniques} (\texttt{0,0\,\%} de SIREN manquant).
+  \item \textbf{Ce que la base masque (vérifié sur le 78) :} (1) \textbf{41,8\,\%} des PC n'ont pas de \texttt{DATE\_REELLE\_DOC} et \textbf{68,1\,\%} pas de \texttt{DATE\_REELLE\_DAACT}, confirmant la sous-déclaration signalée par le ministère ; (2) les permis modificatifs n'ont pas de ligne propre ; (3) \textbf{42,9\,\% des demandeurs} restent masqués derrière des SCI ou foncières génériques (\texttt{CJ 6540}, \texttt{APE 68.20B}) dont le bénéficiaire final n'est pas lisible dans Sitadel ; (4) \textbf{piège technique réel des permis mixtes} : une déduplication naïve (\texttt{keep="first"}) perd \textbf{61 PC médico-sociaux} dont l'indicateur (\texttt{TYPE\_SERVICE\_PUBLIC} $\in \{3,4\}$) n'existe que dans le fichier \emph{locaux} (total consolidé : \textbf{391 PC médico-sociaux} chez \texttt{283} entités).
+  \item \textbf{Ce qui compte pour Buddimm :} le besoin d'une direction immobilière externalisée est maximal lorsqu'une \textbf{association médico-sociale ou ESS de taille petite à moyenne construit rarement} (1 seul projet structurant, sans équipe travaux interne) --- ou lorsqu'un bâtiment médico-social est porté via une SCI / un promoteur à qualifier.
+\end{itemize}
+
+\section{Angle technique : architecture Medallion et cascade 3 couches explicable}
+
+Plutôt que d'envoyer les 3\,849 entités en bloc à un LLM (coûteux, lent et sujet aux hallucinations), j'ai conçu un pipeline reproductible (\texttt{config/settings.yaml} validé par Pydantic, transposable à tout département sans changer le code) organisé en architecture \textbf{Medallion} (\texttt{Bronze} brut immuable + manifeste $\rightarrow$ \texttt{Silver} Parquet nettoyé $\rightarrow$ \texttt{Gold} qualifié + insights) avec une \textbf{cascade en 3 couches} :
+\begin{itemize}
+  \item \textbf{Couche 1 --- Règles déterministes INSEE (\texttt{src/rules.py}) :} combinaison ordonnée et traçable des codes officiels \texttt{CJ} (catégorie juridique) et \texttt{NAF/APE} + signaux bâtiment des dictionnaires Sitadel (\texttt{RES\_PERS\_AGEES}, \texttt{RES\_HANDICAPES}, \texttt{RES\_SOCIALE}, \texttt{TYPE\_SERVICE\_PUBLIC}). Gratuit, instantané, 100\,\% auditable.
+  \item \textbf{Couche 2 --- Enrichissement API officiel ciblé (\texttt{src/enrichment.py}) :} interrogation polie (\texttt{0,25\,s}/req, cache disque) de l'API officielle (\nolinkurl{recherche-entreprises.api.gouv.fr}) sur une cohorte prioritaire de \textbf{510 SIREN} (associations, signaux médico-sociaux/santé, candidats HLM, grandes SCI récentes). \textbf{Conformité RGPD stricte :} le champ \texttt{dirigeants} est supprimé dès le parsing (zéro nom de personne physique stocké, garanti par test unitaire). Cette couche a confirmé officiellement \textbf{117 structures ESS}, \textbf{114 codes RNA} et les tranches d'effectifs salariés.
+  \item \textbf{Couche 3 --- Agent LLM contraint exécuté sur les 110 ambiguïtés à forte valeur (\texttt{src/agent.py}) :} exécuté en direct via Groq (\texttt{openai/gpt-oss-120b} sur 97 cas, puis bascule transparente sur \texttt{qwen/qwen3.8-27b} pour les 13 derniers après quota gratuit 100 req/j ; \texttt{0} erreur). Sortie Pydantic (\texttt{AgentDecision}, 8 familles), boucle de réparation JSON, ancrage explicite des libellés INSEE (qui a éliminé une hallucination observée en test sur \texttt{68.20B}) et \textbf{garde-fou d'honnêteté} : \textbf{25 entités reclassifiées} (\emph{Versailles Habitat}, \emph{Emmaüs Habitat}, \emph{SEM de Vélizy}, \emph{Korian Immobilier}, \emph{Pierval Santé}, \emph{EHPAD Bajt}, \emph{BHM Clinic}, \emph{McDonald's France}, \emph{Thales}) et \textbf{85 SCI opaques confirmées \texttt{Non déterminé}}.
+\end{itemize}
+Chaque résultat Gold pointe vers sa source publique (\url{https://annuaire-entreprises.data.gouv.fr/entreprise/{siren}} et source SDES DiDo). Une suite de \textbf{10 tests unitaires (\texttt{pytest})} valide les règles, le filtrage vie privée, la consolidation des mixtes et le garde-fou LLM.
+
+\section{Résultats et patterns métier identifiés dans les Yvelines (78)}
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Famille de demandeur (Couches 1 + 2 + 3)} & \textbf{Entités} & \textbf{\% Ent.} & \textbf{Permis} & \textbf{\% PC} & \textbf{\% 1 seul PC} \\
+\midrule
+\rowcolor{budlight} \textbf{Assoc. / Fond. --- Médico-social \& Santé} & \textbf{47} & \textbf{1,2\,\%} & \textbf{105} & \textbf{1,6\,\%} & \textbf{48,9\,\%} \\
+\rowcolor{budlight} \textbf{Assoc. / Fond. / ESS --- Autre} & \textbf{88} & \textbf{2,3\,\%} & \textbf{158} & \textbf{2,4\,\%} & \textbf{71,6\,\%} \\
+\rowcolor{budlight} \textbf{Bailleur social (HLM / OPH / ESH)} & \textbf{49} & \textbf{1,3\,\%} & \textbf{367} & \textbf{5,6\,\%} & \textbf{26,5\,\%} \\
+Santé / Médico-social (Public ou Privé hors ESS) & 62 & 1,6\,\% & 107 & 1,6\,\% & 71,0\,\% \\
+Collectivité / Secteur public & 273 & 7,1\,\% & 1\,009 & 15,3\,\% & 34,1\,\% \\
+Promoteur / Constructeur immobilier & 985 & 25,6\,\% & 1\,611 & 24,5\,\% & 77,8\,\% \\
+Entreprise (Commerce, Industrie, Services, Agri.) & 693 & 18,0\,\% & 1\,152 & 17,5\,\% & 77,2\,\% \\
+Non déterminé (SCI / foncière / code générique) & 1\,652 & 42,9\,\% & 2\,070 & 31,5\,\% & 84,0\,\% \\
+\midrule
+\textbf{Total Yvelines (78)} & \textbf{3\,849} & \textbf{100\,\%} & \textbf{6\,579} & \textbf{100\,\%} & \textbf{76,0\,\%} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\newpage
+
+\begin{center}
+\vspace{-2pt}
+\includegraphics[width=0.90\linewidth]{figures/02_cible_buddimm_frequence_effectifs.png}
+\end{center}
+\vspace{-6pt}
+
+\begin{itemize}
+  \item \textbf{Pattern 1 --- Contraste ponctuels vs récurrents (cœur de proposition Buddimm) :} les \textbf{49 bailleurs sociaux} déposent en moyenne \textbf{7,5 PC/entité} (seulement \texttt{26,5\,\%} à un seul PC $\rightarrow$ maîtres d'ouvrage professionnels). À l'inverse, \textbf{71,6\,\% des associations/ESS (autres)} et \textbf{48,9\,\% des associations médico-sociales} n'ont déposé qu'\textbf{un seul PC} en 13 ans. \emph{Cas d'école détecté :} \textbf{MAISON MADELEINE} (\texttt{SIREN 853337756}, Magny-les-Hameaux, \texttt{RNA W922016704}, \textbf{1--2 salariés}, 1 seul PC) porte un projet mixte médico-social de \textbf{1\,228\,m$^2$ (16 logements)} autorisé en sept. 2024 et toujours sans DOC.
+  \item \textbf{Pattern 2 --- 85\,\% des bâtiments médico-sociaux sont portés hors statut associatif :} sur \textbf{391 PC à signal médico-social/santé}, seuls \textbf{60 (\texttt{15,3\,\%})} sont déposés par une association médico-sociale. Le reste se répartit entre collectivités (\texttt{123}), santé publique/privée (\texttt{91}, enrichie par l'agent IA avec \emph{Korian Immobilier}, \emph{Pierval Santé}, \emph{EHPAD Bajt}, \emph{BHM Clinic}), promoteurs VEFA (\texttt{45}), \textbf{SCI/foncières \texttt{Non déterminé} (\texttt{40})}, entreprises (\texttt{18}) et bailleurs (\texttt{14}). Un filtre basé uniquement sur \texttt{CJ 92xx} manque l'essentiel du marché.
+  \item \textbf{Pattern 3 --- Shortlist 2022--2026, signal « Autorisé sans DOC » et pôles du 78 :} la shortlist active rassemble \textbf{160 PC récents} (dont \textbf{111} directement associatifs/ESS : \texttt{FONDATION L'ÉLAN RETROUVÉ}, \texttt{AVENIR APEI}, \texttt{APAJH 78}, \texttt{HESTIA 78}, \texttt{FONDATION JOHN BOST}, \texttt{FONCIÈRE D'HABITAT ET HUMANISME}), ainsi que \textbf{24 PC associatifs 2022--2024 sans DOC} (signal de projet potentiellement ralenti, à vérifier manuellement). Les pôles communaux prioritaires sont \textbf{Versailles} (\texttt{34} PC), \textbf{Mantes-la-Jolie} (\texttt{27}, dont \texttt{14} récents 2022--2026), \textbf{Saint-Germain-en-Laye} (\texttt{23}), \textbf{Poissy} (\texttt{20}), \textbf{Plaisir} (\texttt{20}) et \textbf{Les Mureaux} (\texttt{16}).
+\end{itemize}
+
+\section{Honnêteté : établi, fragile, manquant et prochaines étapes}
+
+\begin{itemize}
+  \item \textbf{Ce qui est établi :} entonnoir 78 audité, consolidation exacte des 488 permis mixtes, 510 fiches API officielles sans données personnelles (117 ESS / 114 RNA), 110 décisions LLM traçables en cache (\texttt{25} reclassifiées, \texttt{85 Non déterminé}), 6 tables d'insights et 10 tests unitaires passants.
+  \item \textbf{Ce qui est fragile ou incomplet :} (1) \textbf{42,9\,\%} des entités restent \texttt{Non déterminé} (SCI patrimoniales opaques sans lien public vers l'exploitant) ; (2) parmi les 25 reclassements LLM, les cas de confiance « moyenne » (ex. \emph{Babilou Immo} classé promoteur, \emph{KS Promotion} en entreprise, \emph{Tribuverte}) méritent une revue humaine ou un enrichissement web public ; (3) le signal \texttt{TYPE\_SERVICE\_PUBLIC = 4} / \texttt{APE 88.x} capte quelques faux positifs mineurs (lieux cultuels à action sociale ou OGEC avec périscolaire) ; (4) le signal « Autorisé sans DOC » reste indicatif (\texttt{41,8\,\%} de DOC manquantes) ; (5) l'API n'a été appelée que sur 510 SIREN prioritaires.
+  \item \textbf{Ce que je ferais ensuite :} (1) constituer un jeu d'évaluation annoté à la main (100 entités) pour mesurer précision/rappel des Couches 1--3 ; (2) croiser la base publique \textbf{FINESS} (établissements sanitaires/médico-sociaux) pour relier une adresse de travaux à son gestionnaire réel derrière une SCI ou un promoteur ; (3) intégrer les avis \textbf{BOAMP} et un suivi mensuel différentiel.
+\end{itemize}
+
+\section{Pour aller plus loin : branchement sur une démarche de prospection}
+
+\noindent\colorbox{budlight}{%
+  \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+    \centering\footnotesize
+    \textbf{1. Veille mensuelle DiDo} (nouveaux PC du mois) $\longrightarrow$
+    \textbf{2. Pipeline 3 couches + Score Buddimm} (Assoc./ESS, $<250$ sal., $\le 2$ PC, $>300$\,m$^2$ ou signal MS) $\longrightarrow$
+    \textbf{3. File de revue CRM} (fiche publique + URL + raison du score, \emph{zéro contact auto}) $\longrightarrow$
+    \textbf{4. Prise de contact humaine} ciblée par Buddimm
+  }%
+}
+\vspace{2pt}
+Le flux tourne chaque mois à publication Sitadel en mode différentiel (\texttt{NUM\_DAU} nouveaux ou changement d'état). Les alertes sont routées vers une vue CRM interne avec lien direct vers la fiche officielle et motif explicable ; un humain valide l'opportunité (ex. projet $>300$\,m$^2$ porté par une petite association) avant toute démarche.
+
+\section{Transparence : temps passé et outils utilisés}
+
+\begin{itemize}
+  \item \textbf{Temps passé :} environ \textbf{8 heures réparties sur 4 jours}, incluant la lecture de la note et des dictionnaires Sitadel, la conception Medallion, le développement et débogage des règles/API/agent (dont la résolution des permis mixtes), les tests et la rédaction.
+  \item \textbf{Outils et assistants utilisés :} Python 3.13 (\texttt{pandas}, \texttt{pyarrow}, \texttt{pydantic}, \texttt{httpx}, \texttt{matplotlib}, \texttt{pytest}), API publiques SDES DiDo et Annuaire des Entreprises (\texttt{api.gouv.fr}), API Groq (\texttt{openai/gpt-oss-120b} et \texttt{qwen/qwen3.8-27b}) pour l'agent Couche 3, \LaTeX{}, et \textbf{assistants de code IA (Antigravity / Gemini)} pour accélérer le prototypage, l'exploration et la structuration --- avec compréhension, arbitrages métier et vérification personnelle de chaque sortie.
+\end{itemize}
+
+\end{document}
